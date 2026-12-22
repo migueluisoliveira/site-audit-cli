@@ -1,0 +1,26 @@
+{
+  "name": "site-audit-cli",
+  "version": "0.1.0",
+  "description": "Opens a small business's website in a real browser, at phone size, and says what is wrong with it. What it couldn't see is \"not checked\", never \"missing\". Plain code, no model.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "site-audit": "src/cli.ts"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
