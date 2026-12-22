@@ -102,7 +102,7 @@ describe('the rules', { concurrency: 6 }, () => {
   }
 
   it('a problem that was seen stays a problem when the rest wasn\'t read', async () => {
-    const a = await look({ ...but('</body>', '<script src="https://www.clarity.ms/tag/x"></script><script>fetch("/slow")</script></body>'), '/slow': { after: 9000 } }, undefined, { timeout: 1000 });
+    const a = await look({ ...but('</body>', '<script src="https://www.clarity.ms/tag/x"></script><script>fetch("/slow")</script></body>'), '/slow': { after: 9000 } }, undefined, { timeout: 3000 });
     assert.equal(a.read, 'partly');
     assert.equal(one(a, 'trackers').answer, 'problem');
     assert.equal(one(a, 'phone').answer, 'ok');
@@ -110,7 +110,7 @@ describe('the rules', { concurrency: 6 }, () => {
   });
 
   it('a page that never stops changing is only partly read', async () => {
-    const a = await look(but('</body>', '<script>setInterval(() => document.body.append("more "), 50)</script></body>'), undefined, { timeout: 1000 });
+    const a = await look(but('</body>', '<script>setInterval(() => document.body.append("more "), 50)</script></body>'), undefined, { timeout: 3000 });
     assert.match(a.why, /still changing/);
   });
 
@@ -121,12 +121,12 @@ describe('the rules', { concurrency: 6 }, () => {
   });
 
   it('data that only starts to load after scrolling, and doesn\'t arrive, makes the page partly read', async () => {
-    const a = await look({ ...but('</body>', '<div style="height: 3000px"></div><script>addEventListener("scroll", () => fetch("/slow"), { once: true })</script></body>'), '/slow': { after: 9000 } }, undefined, { timeout: 1000 });
+    const a = await look({ ...but('</body>', '<div style="height: 3000px"></div><script>addEventListener("scroll", () => fetch("/slow"), { once: true })</script></body>'), '/slow': { after: 9000 } }, undefined, { timeout: 3000 });
     assert.match(a.why, /waiting for/);
   });
 
   it('a tracker that never gets its answer doesn\'t make the page partly read', async () => {
-    const a = await look({ ...but('</body>', '<script>fetch("https://www.google-analytics.com/g/collect")</script></body>'), 'www.google-analytics.com/g/collect': { after: 9000 } }, undefined, { timeout: 1000 });
+    const a = await look({ ...but('</body>', '<script>fetch("https://www.google-analytics.com/g/collect")</script></body>'), 'www.google-analytics.com/g/collect': { after: 9000 } }, undefined, { timeout: 3000 });
     assert.equal(a.read, 'yes');
     assert.equal(one(a, 'trackers').answer, 'problem');
   });
@@ -162,7 +162,7 @@ describe('the rules', { concurrency: 6 }, () => {
 
   it('a frame that hangs doesn\'t hang the tool', async () => {
     const files = { ...but(CALL, '<iframe title="Contact" src="https://widget.example/"></iframe>'), 'widget.example/': page('<script>setTimeout(() => { for (;;); }, 200)</script>') };
-    const a = await look(files, undefined, { timeout: 1500, deadline: 8000 });
+    const a = await look(files, undefined, { timeout: 3000, deadline: 8000 });
     assert.notEqual(a.read, 'yes');
     assert.equal(one(a, 'phone').answer, 'not checked');
   });

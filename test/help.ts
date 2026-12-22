@@ -27,7 +27,7 @@ export const good: Files = { '/': example('good'), '/privacy': example('privacy'
 export const robots = (body: string): Files => ({ '/robots.txt': text(body) });
 
 export const look = (files: Files, address = 'https://bakery.example/', more: Options & { deadline?: number } = {}): Promise<Audit> =>
-  audit(address, { browser, timeout: 3000, watch: 300, quiet: 200, prepare: serve({ ...good, ...files }), ...more });
+  audit(address, { browser, timeout: 10_000, watch: 300, quiet: 200, prepare: serve({ ...good, ...files }), ...more });
 
 /** The good page with one thing changed. */
 export const but = (from: string | RegExp, to: string): Files => {

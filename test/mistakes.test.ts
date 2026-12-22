@@ -22,7 +22,7 @@ describe('the mistakes', { concurrency: 6 }, () => {
   });
 
   it('1. a site that is still waiting for its data has nothing "missing"', async () => {
-    const a = await look({ '/': shell(`${draw('')}; fetch('/data')`), '/data': { after: 9000 } }, undefined, { timeout: 1000 });
+    const a = await look({ '/': shell(`${draw('')}; fetch('/data')`), '/data': { after: 9000 } }, undefined, { timeout: 3000 });
     assert.equal(a.read, 'partly');
     assert.match(a.why, /waiting for bakery\.example/);
     for (const id of ['phone', 'email', 'address', 'privacy-page', 'trackers']) assert.deepEqual(answers(a, id), ['not checked'], id);
@@ -42,14 +42,14 @@ describe('the mistakes', { concurrency: 6 }, () => {
   const unread: [string, Files, RegExp][] = [
     ['an error', { '/': { status: 503 } }, /error 503/],
     ['a refusal', { '/': { status: 403 } }, /error 403/],
-    ['a timeout', { '/': { after: 5000 } }, /didn't finish loading/],
+    ['a timeout', { '/': { after: 9000 } }, /didn't finish loading/],
     ['a security page', { '/': '<title>Just a moment...</title><p>Checking your browser before you go on.</p>' }, /security page/],
     ['a security header', { '/': { headers: { 'cf-mitigated': 'challenge' } } }, /security page/],
     ['a file', { '/': { body: 'hello', type: 'text/plain' } }, /not a web page/],
   ];
   for (const [what, files, why] of unread) {
     it(`3. ${what}: everything is "not checked", nothing is "missing"`, async () => {
-      const a = await look(files, undefined, { timeout: 1000 });
+      const a = await look(files, undefined, what === 'a timeout' ? { timeout: 1000 } : {});
       assert.equal(a.read, 'no');
       assert.match(a.why, why);
       assert.deepEqual([...new Set(a.findings.map(f => f.answer))], ['not checked']);

@@ -109,7 +109,7 @@ It reads the home page, the privacy page it links to, robots.txt and the sitemap
 ## Tests
 
 ```
-npm test   # 117 tests, in a real Chromium
+npm test   # 116 tests, in a real Chromium
 ```
 
 - **One or more for each of the twelve mistakes**, named after what went wrong.
